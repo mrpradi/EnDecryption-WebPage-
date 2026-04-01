@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Lock, User, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 
 export function LoginScreen() {
@@ -74,13 +74,13 @@ export function LoginScreen() {
         <div className="space-y-4 mb-4">
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 shadow-lg">
             <div className="flex items-center">
-              <User className="w-5 h-5 text-teal-400 mr-3" />
+              <Mail className="w-5 h-5 text-teal-400 mr-3" />
               <input
-                type="text"
-                placeholder="Username"
+                type="email"
+                placeholder="Email Address"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="bg-transparent text-white placeholder-white/50 outline-none flex-1"
+                onChange={(e: any) => setUsername(e.target.value)}
+                className="bg-transparent text-white placeholder-white/50 outline-none flex-1 autofill:bg-transparent autofill:text-white"
               />
             </div>
           </div>
@@ -92,12 +92,12 @@ export function LoginScreen() {
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="bg-transparent text-white placeholder-white/50 outline-none flex-1"
+                onChange={(e: any) => setPassword(e.target.value)}
+                className="bg-transparent text-white placeholder-white/50 outline-none flex-1 autofill:bg-transparent autofill:text-white"
               />
               <button
                 onClick={() => setShowPassword(!showPassword)}
-                className="ml-2 text-teal-400 hover:text-teal-300"
+                className="ml-2 text-teal-400 hover:text-teal-300 transition-colors"
               >
                 {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
@@ -114,7 +114,7 @@ export function LoginScreen() {
         <div className="flex justify-end mb-6">
           <button
             onClick={() => navigate('/forgot-password')}
-            className="text-teal-400 hover:text-teal-300 text-sm font-medium"
+            className="text-teal-400 hover:text-teal-300 text-sm font-medium transition-colors"
           >
             Forgot Password?
           </button>
@@ -132,12 +132,15 @@ export function LoginScreen() {
           )}
         </button>
 
-        <button
-          onClick={() => navigate('/registration')}
-          className="w-full bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white py-4 rounded-full font-semibold shadow-lg transition-all duration-300"
-        >
-          Sign Up
-        </button>
+        <p className="text-center text-white/60 text-sm mt-6">
+          Don't have an account?{' '}
+          <button
+            onClick={() => navigate('/registration')}
+            className="text-teal-400 hover:text-teal-300 font-semibold transition-colors"
+          >
+            Sign Up
+          </button>
+        </p>
       </div>
     </div>
   );

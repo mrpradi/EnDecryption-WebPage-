@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router';
-import { ArrowLeft, Bell, Clock, Shield, FileText, AlertTriangle, Key, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Bell, Clock, Shield, FileText, AlertTriangle, Key } from 'lucide-react';
 import { useEncryptionSettings } from '../contexts/EncryptionSettingsContext';
 
 export function NotificationSettingsScreen() {
   const navigate = useNavigate();
-  const { notificationSettings } = useEncryptionSettings();
+  const { notificationSettings, updateNotificationSetting } = useEncryptionSettings();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#0A1F44] to-[#1A3A5C] pb-8">
@@ -45,11 +45,19 @@ export function NotificationSettingsScreen() {
                   <p className="text-white/60 text-xs">Notify when file encryption completes</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <span className={`text-xs font-medium ${notificationSettings.encryptionAlerts ? 'text-teal-400' : 'text-gray-400'}`}>
                   {notificationSettings.encryptionAlerts ? 'On' : 'Off'}
                 </span>
-                <ChevronRight className="w-5 h-5 text-white/50" />
+                <label className="relative inline-flex items-center cursor-pointer" onClick={(e: any) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={notificationSettings.encryptionAlerts}
+                    onChange={() => updateNotificationSetting('encryptionAlerts', !notificationSettings.encryptionAlerts)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
               </div>
             </button>
 
@@ -66,11 +74,19 @@ export function NotificationSettingsScreen() {
                   <p className="text-white/60 text-xs">Notify when decryption succeeds or fails</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <span className={`text-xs font-medium ${notificationSettings.decryptionAlerts ? 'text-teal-400' : 'text-gray-400'}`}>
                   {notificationSettings.decryptionAlerts ? 'On' : 'Off'}
                 </span>
-                <ChevronRight className="w-5 h-5 text-white/50" />
+                <label className="relative inline-flex items-center cursor-pointer" onClick={(e: any) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={notificationSettings.decryptionAlerts}
+                    onChange={() => updateNotificationSetting('decryptionAlerts', !notificationSettings.decryptionAlerts)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
               </div>
             </button>
 
@@ -87,11 +103,19 @@ export function NotificationSettingsScreen() {
                   <p className="text-white/60 text-xs">Get notified if file integrity fails (SHA-3)</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <span className={`text-xs font-medium ${notificationSettings.securityAlerts ? 'text-teal-400' : 'text-gray-400'}`}>
                   {notificationSettings.securityAlerts ? 'On' : 'Off'}
                 </span>
-                <ChevronRight className="w-5 h-5 text-white/50" />
+                <label className="relative inline-flex items-center cursor-pointer" onClick={(e: any) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={notificationSettings.securityAlerts}
+                    onChange={() => updateNotificationSetting('securityAlerts', !notificationSettings.securityAlerts)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
               </div>
             </button>
 
@@ -108,11 +132,19 @@ export function NotificationSettingsScreen() {
                   <p className="text-white/60 text-xs">Receive alerts for login attempts and RSA updates</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <span className={`text-xs font-medium ${notificationSettings.loginAlerts ? 'text-teal-400' : 'text-gray-400'}`}>
                   {notificationSettings.loginAlerts ? 'On' : 'Off'}
                 </span>
-                <ChevronRight className="w-5 h-5 text-white/50" />
+                <label className="relative inline-flex items-center cursor-pointer" onClick={(e: any) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={notificationSettings.loginAlerts}
+                    onChange={() => updateNotificationSetting('loginAlerts', !notificationSettings.loginAlerts)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
               </div>
             </button>
 
@@ -129,11 +161,19 @@ export function NotificationSettingsScreen() {
                   <p className="text-white/60 text-xs">Notifications for app updates and new features</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <span className={`text-xs font-medium ${notificationSettings.systemUpdates ? 'text-teal-400' : 'text-gray-400'}`}>
                   {notificationSettings.systemUpdates ? 'On' : 'Off'}
                 </span>
-                <ChevronRight className="w-5 h-5 text-white/50" />
+                <label className="relative inline-flex items-center cursor-pointer" onClick={(e: any) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={notificationSettings.systemUpdates}
+                    onChange={() => updateNotificationSetting('systemUpdates', !notificationSettings.systemUpdates)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
               </div>
             </button>
           </div>

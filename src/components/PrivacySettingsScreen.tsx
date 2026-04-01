@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, Shield, Database, History, BarChart, Trash2, ChevronRight, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Shield, Database, History, Trash2, ShieldCheck } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { useFiles } from '../context/FilesContext';
@@ -8,7 +8,7 @@ import { useHistory } from '../contexts/HistoryContext';
 
 export function PrivacySettingsScreen() {
   const navigate = useNavigate();
-  const { privacySettings } = useUser();
+  const { privacySettings, updatePrivacySettings } = useUser();
   const { addNotification, wipeNotifications } = useNotifications();
   const { clearAllFiles } = useFiles();
   const { clearHistory } = useHistory();
@@ -23,18 +23,38 @@ export function PrivacySettingsScreen() {
     navigate('/settings');
   };
 
-  const handleDeleteAllData = () => {
-    // Clear all data
-    clearAllFiles();
-    clearHistory();
-    wipeNotifications();
-    
-    addNotification({
-      type: 'tamper',
-      title: 'All Data Deleted',
-      description: 'All encrypted files and history have been permanently deleted from your device.'
-    });
-    setShowDeleteDialog(false);
+  const { profile } = useUser();
+  const handleDeleteAllData = async () => {
+    if (!profile.email) return;
+
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/wipe-data/${profile.email}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to wipe data on server');
+      }
+
+      // Clear local state
+      clearAllFiles();
+      clearHistory();
+      wipeNotifications();
+      
+      addNotification({
+        type: 'tamper',
+        title: 'All Data Deleted',
+        description: 'All encrypted files and history have been permanently deleted from your account.'
+      });
+      setShowDeleteDialog(false);
+    } catch (err: any) {
+      console.error('Failed to delete all data:', err);
+      addNotification({
+        type: 'password',
+        title: 'Deletion Failed',
+        description: 'Could not delete all data. Please try again later.'
+      });
+    }
   };
 
   return (
@@ -59,80 +79,83 @@ export function PrivacySettingsScreen() {
           {/* Privacy Controls */}
           <div className="bg-white/10 backdrop-blur-sm rounded-3xl shadow-lg overflow-hidden">
             {/* Data Usage Consent */}
-            <button
-              onClick={() => navigate('/data-usage-consent')}
-              className="w-full p-4 flex items-center justify-between border-b border-white/10 hover:bg-white/5 transition-all"
-            >
+            <div className="w-full p-4 flex items-center justify-between border-b border-white/10 hover:bg-white/5 transition-all">
               <div className="flex items-center flex-1">
                 <div className="bg-blue-500/30 p-2 rounded-lg mr-3">
                   <Shield className="w-5 h-5 text-blue-300" />
                 </div>
                 <div className="flex-1 text-left">
                   <p className="text-white font-medium">Data Usage Consent</p>
-                  <p className="text-white/60 text-xs">
-                    {privacySettings.dataUsageConsent ? 'Enabled' : 'Disabled'}
-                  </p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-white/50" />
-            </button>
+              <div className="flex items-center gap-3">
+                <span className={`text-xs font-medium ${privacySettings.dataUsageConsent ? 'text-teal-400' : 'text-gray-400'}`}>
+                  {privacySettings.dataUsageConsent ? 'Enabled' : 'Disabled'}
+                </span>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={privacySettings.dataUsageConsent}
+                    onChange={() => updatePrivacySettings({ dataUsageConsent: !privacySettings.dataUsageConsent })}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
+              </div>
+            </div>
 
             {/* Encrypted File Metadata Storage */}
-            <button
-              onClick={() => navigate('/metadata-storage')}
-              className="w-full p-4 flex items-center justify-between border-b border-white/10 hover:bg-white/5 transition-all"
-            >
+            <div className="w-full p-4 flex items-center justify-between border-b border-white/10 hover:bg-white/5 transition-all">
               <div className="flex items-center flex-1">
                 <div className="bg-teal-500/30 p-2 rounded-lg mr-3">
                   <Database className="w-5 h-5 text-teal-300" />
                 </div>
                 <div className="flex-1 text-left">
                   <p className="text-white font-medium">Encrypted File Metadata Storage</p>
-                  <p className="text-white/60 text-xs">
-                    {privacySettings.metadataStorage ? 'Enabled' : 'Disabled'}
-                  </p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-white/50" />
-            </button>
+              <div className="flex items-center gap-3">
+                <span className={`text-xs font-medium ${privacySettings.metadataStorage ? 'text-teal-400' : 'text-gray-400'}`}>
+                  {privacySettings.metadataStorage ? 'Enabled' : 'Disabled'}
+                </span>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={privacySettings.metadataStorage}
+                    onChange={() => updatePrivacySettings({ metadataStorage: !privacySettings.metadataStorage })}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
+              </div>
+            </div>
 
             {/* Decryption History */}
-            <button
-              onClick={() => navigate('/decryption-history-setting')}
-              className="w-full p-4 flex items-center justify-between border-b border-white/10 hover:bg-white/5 transition-all"
-            >
+            <div className="w-full p-4 flex items-center justify-between border-b border-white/10 hover:bg-white/5 transition-all">
               <div className="flex items-center flex-1">
                 <div className="bg-purple-500/30 p-2 rounded-lg mr-3">
                   <History className="w-5 h-5 text-purple-300" />
                 </div>
                 <div className="flex-1 text-left">
                   <p className="text-white font-medium">Decryption History</p>
-                  <p className="text-white/60 text-xs">
-                    {privacySettings.decryptionHistory ? 'Enabled' : 'Disabled'}
-                  </p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-white/50" />
-            </button>
+              <div className="flex items-center gap-3">
+                <span className={`text-xs font-medium ${privacySettings.decryptionHistory ? 'text-teal-400' : 'text-gray-400'}`}>
+                  {privacySettings.decryptionHistory ? 'Enabled' : 'Disabled'}
+                </span>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={privacySettings.decryptionHistory}
+                    onChange={() => updatePrivacySettings({ decryptionHistory: !privacySettings.decryptionHistory })}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
+              </div>
+            </div>
 
-            {/* Analytics Tracking */}
-            <button
-              onClick={() => navigate('/analytics-tracking')}
-              className="w-full p-4 flex items-center justify-between hover:bg-white/5 transition-all"
-            >
-              <div className="flex items-center flex-1">
-                <div className="bg-orange-500/30 p-2 rounded-lg mr-3">
-                  <BarChart className="w-5 h-5 text-orange-300" />
-                </div>
-                <div className="flex-1 text-left">
-                  <p className="text-white font-medium">Analytics Tracking</p>
-                  <p className="text-white/60 text-xs">
-                    {privacySettings.analyticsTracking ? 'Enabled' : 'Disabled'}
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="w-5 h-5 text-white/50" />
-            </button>
           </div>
 
           {/* Data Management */}

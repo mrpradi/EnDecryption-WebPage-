@@ -6,10 +6,40 @@ export function ForgotPasswordScreen() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
 
-  const handleSendOTP = () => {
-    if (email) {
-      // Simulate sending OTP
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleSendOTP = async () => {
+    if (!email) {
+      setError('Please enter your email');
+      return;
+    }
+
+    setError('');
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/forgot-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Failed to send OTP');
+      }
+
+      // Store email for verification
+      localStorage.setItem('forgot_password_email', email);
       navigate('/otp-verification-forgot');
+    } catch (err: any) {
+      setError(err.message || 'An error occurred');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -44,12 +74,18 @@ export function ForgotPasswordScreen() {
               type="email"
               placeholder="Enter Registered Email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e: any) => setEmail(e.target.value)}
               className="bg-transparent text-white placeholder-white/50 outline-none flex-1"
             />
           </div>
         </div>
         
+        {error && (
+          <div className="mb-4 p-3 bg-red-500/20 border border-red-500/50 rounded-lg text-red-200 text-sm text-center">
+            {error}
+          </div>
+        )}
+
         <button
           onClick={() => navigate('/forgot-password-help')}
           className="w-full bg-white/10 backdrop-blur-sm hover:bg-white/20 text-white py-4 rounded-full font-semibold shadow-lg transition-all duration-300 mb-4 flex items-center justify-center"
@@ -60,9 +96,14 @@ export function ForgotPasswordScreen() {
         
         <button
           onClick={handleSendOTP}
-          className="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white py-4 rounded-full font-semibold shadow-lg transition-all duration-300 transform hover:scale-105"
+          disabled={isLoading}
+          className="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white py-4 rounded-full font-semibold shadow-lg transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center"
         >
-          Send OTP
+          {isLoading ? (
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+          ) : (
+            'Send OTP'
+          )}
         </button>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router';
-import { ArrowLeft, User, Mail, Calendar, Save } from 'lucide-react';
+import { ArrowLeft, User, Calendar, Save } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import { useNotifications } from '../contexts/NotificationsContext';
 
@@ -10,23 +10,64 @@ export function EditProfileScreen() {
   const { profile, updateProfile } = useUser();
   const { addNotification } = useNotifications();
   const [fullName, setFullName] = useState(profile.fullName || '');
-  const [email, setEmail] = useState(profile.email || '');
   const [age, setAge] = useState(profile.age || '');
+  const [isLoading, setIsLoading] = useState(false);
 
   const backPath = location.state?.from || '/profile';
 
-  const handleSave = () => {
-    updateProfile({
-      fullName,
-      email,
-      age: age.toString(),
-    });
-    addNotification({
-      type: 'encryption',
-      title: 'Profile Updated',
-      description: 'Your profile information has been updated successfully.'
-    });
-    navigate(backPath);
+  const handleSave = async () => {
+    if (!fullName || !age) {
+      addNotification({
+        type: 'password',
+        title: 'Missing Fields',
+        description: 'Please provide both your name and age.'
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/update-profile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: fullName,
+          email: profile.email,
+          age: parseInt(age.toString(), 10),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Failed to update profile');
+      }
+
+      // Update local context
+      updateProfile({
+        fullName,
+        age: age.toString(),
+      });
+
+      addNotification({
+        type: 'encryption',
+        title: 'Profile Updated',
+        description: 'Your profile information has been updated successfully.'
+      });
+      
+      navigate(backPath);
+    } catch (err: any) {
+      addNotification({
+        type: 'password',
+        title: 'Update Failed',
+        description: err.message || 'An error occurred while updating your profile.'
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -61,26 +102,12 @@ export function EditProfileScreen() {
             <input
               type="text"
               value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              onChange={(e: any) => setFullName(e.target.value)}
               className="w-full bg-white/10 text-white rounded-2xl px-4 py-3 border border-white/20 focus:border-teal-400 focus:outline-none"
               placeholder="Enter your full name"
             />
           </div>
 
-          {/* Email */}
-          <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-5">
-            <label className="flex items-center mb-3">
-              <Mail className="w-5 h-5 text-blue-400 mr-2" />
-              <span className="text-white font-semibold">Email Address</span>
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-white/10 text-white rounded-2xl px-4 py-3 border border-white/20 focus:border-teal-400 focus:outline-none"
-              placeholder="Enter your email"
-            />
-          </div>
 
           {/* Age */}
           <div className="bg-white/10 backdrop-blur-sm rounded-3xl p-5">
@@ -91,7 +118,7 @@ export function EditProfileScreen() {
             <input
               type="number"
               value={age}
-              onChange={(e) => setAge(e.target.value)}
+              onChange={(e: any) => setAge(e.target.value)}
               className="w-full bg-white/10 text-white rounded-2xl px-4 py-3 border border-white/20 focus:border-teal-400 focus:outline-none"
               placeholder="Enter your age"
               min="1"
@@ -102,10 +129,21 @@ export function EditProfileScreen() {
           {/* Save Button */}
           <button
             onClick={handleSave}
-            className="w-full bg-gradient-to-r from-blue-500 to-teal-500 hover:from-blue-600 hover:to-teal-600 text-white py-4 rounded-full font-semibold transition-all duration-300 flex items-center justify-center gap-2"
+            disabled={isLoading}
+            className={`w-full py-4 rounded-full font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
+              isLoading 
+                ? 'bg-gray-500 cursor-not-allowed opacity-70' 
+                : 'bg-gradient-to-r from-blue-500 to-teal-500 hover:from-blue-600 hover:to-teal-600 text-white'
+            }`}
           >
-            <Save className="w-5 h-5" />
-            Save Changes
+            {isLoading ? (
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+            ) : (
+              <>
+                <Save className="w-5 h-5" />
+                Save Changes
+              </>
+            )}
           </button>
 
           {/* Info Card */}

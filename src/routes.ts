@@ -4,7 +4,7 @@ import { TermsScreen } from "./components/TermsScreen";
 import { LoginScreen } from "./components/LoginScreen";
 import { ForgotPasswordScreen } from "./components/ForgotPasswordScreen";
 import { ForgotPasswordHelpScreen } from "./components/ForgotPasswordHelpScreen";
-import { OTPVerificationScreen } from "./components/OTPVerificationScreen";
+import { VerifyOtpScreen } from "./components/OTPVerificationScreen";
 import { NewPasswordScreen } from "./components/NewPasswordScreen";
 import { RegistrationScreen } from "./components/RegistrationScreen";
 import { CreateCredentialsScreen } from "./components/CreateCredentialsScreen";
@@ -65,7 +65,7 @@ export const router = createBrowserRouter([
   },
   {
     path: "/otp-verification-forgot",
-    Component: OTPVerificationScreen,
+    Component: VerifyOtpScreen,
   },
   {
     path: "/new-password",
@@ -76,8 +76,8 @@ export const router = createBrowserRouter([
     Component: RegistrationScreen,
   },
   {
-    path: "/otp-verification-registration",
-    Component: OTPVerificationScreen,
+    path: "/VerifyOtpScreen",
+    Component: VerifyOtpScreen,
   },
   {
     path: "/create-credentials",

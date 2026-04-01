@@ -1,17 +1,17 @@
-import { useState, useRef, useEffect } from 'react';
+import * as React from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, Shield } from 'lucide-react';
 import { useNotifications } from '../contexts/NotificationsContext';
 
-export function OTPVerificationScreen() {
+export function VerifyOtpScreen() {
   const navigate = useNavigate();
   const { addNotification } = useNotifications();
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const [error, setError] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [otp, setOtp] = React.useState(['', '', '', '', '', '']);
+  const [error, setError] = React.useState('');
+  const [isLoading, setIsLoading] = React.useState(false);
+  const inputRefs = React.useRef<(HTMLInputElement | null)[]>([]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     inputRefs.current[0]?.focus();
   }, []);
 
@@ -27,7 +27,7 @@ export function OTPVerificationScreen() {
     }
   };
 
-  const handleKeyDown = (index: number, e: React.KeyboardEvent) => {
+  const handleKeyDown = (index: number, e: any) => {
     if (e.key === 'Backspace' && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
@@ -40,13 +40,21 @@ export function OTPVerificationScreen() {
       return;
     }
 
-    const savedData = localStorage.getItem('registration_data');
-    if (!savedData) {
-      setError('Registration data not found. Please start over.');
+    const regData = localStorage.getItem('registration_data');
+    const forgotEmail = localStorage.getItem('forgot_password_email');
+    
+    let email = '';
+    let isForgotPassword = false;
+
+    if (forgotEmail) {
+      email = forgotEmail;
+      isForgotPassword = true;
+    } else if (regData) {
+      email = JSON.parse(regData).email;
+    } else {
+      setError('Session expired. Please start over.');
       return;
     }
-
-    const { email } = JSON.parse(savedData);
     
     setError('');
     setIsLoading(true);
@@ -63,16 +71,26 @@ export function OTPVerificationScreen() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || 'OTP Verification failed');
+        throw new Error(data.detail || 'Invalid OTP');
       }
 
       // Success
-      addNotification({
-        type: 'welcome',
-        title: 'Account Created',
-        description: 'Your account has been successfully verified! You can now log in.'
-      });
-      navigate('/login');
+      if (isForgotPassword) {
+        addNotification({
+          type: 'encryption',
+          title: 'OTP Verified',
+          description: 'OTP verified successfully! Please set your new password.'
+        });
+        navigate('/new-password');
+      } else {
+        addNotification({
+          type: 'welcome',
+          title: 'Account Created',
+          description: 'Your account has been successfully verified! You can now log in.'
+        });
+        localStorage.removeItem('registration_data');
+        navigate('/login');
+      }
     } catch (err: any) {
       setError(err.message || 'An error occurred during verification');
     } finally {
@@ -119,24 +137,21 @@ export function OTPVerificationScreen() {
           </div>
         )}
         
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 shadow-lg mb-6">
-          <div className="flex items-center">
-            <Shield className="w-5 h-5 text-teal-400 mr-3" />
-            <div className="flex">
-              {otp.map((digit, index) => (
-                <input
-                  key={index}
-                  type="text"
-                  placeholder="0"
-                  value={digit}
-                  onChange={(e) => handleChange(index, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(index, e)}
-                  maxLength={1}
-                  className="bg-transparent text-white placeholder-white/50 outline-none flex-1 text-2xl tracking-widest"
-                  ref={(el) => (inputRefs.current[index] = el)}
-                />
-              ))}
-            </div>
+        <div className="mb-8">
+          <div className="flex gap-2 sm:gap-4 justify-center">
+            {otp.map((digit, index) => (
+              <input
+                key={index}
+                type="text"
+                placeholder="0"
+                value={digit}
+                onChange={(e: any) => handleChange(index, e.target.value)}
+                onKeyDown={(e: any) => handleKeyDown(index, e)}
+                maxLength={1}
+                className="w-12 h-14 sm:w-14 sm:h-16 bg-white/10 border-2 border-white/20 rounded-2xl text-center text-white text-2xl font-bold outline-none focus:border-teal-400 focus:bg-white/20 transition-all shadow-lg"
+                ref={(el: any) => (inputRefs.current[index] = el)}
+              />
+            ))}
           </div>
         </div>
         
@@ -148,7 +163,7 @@ export function OTPVerificationScreen() {
           {isLoading ? (
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
           ) : (
-            'Verify & Create Account'
+            'Verify'
           )}
         </button>
         

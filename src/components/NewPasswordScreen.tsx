@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, Lock, Eye, EyeOff, Check } from 'lucide-react';
+import { Lock, Eye, EyeOff, CheckCircle, XCircle } from 'lucide-react';
 import { useNotifications } from '../contexts/NotificationsContext';
 
 export function NewPasswordScreen() {
@@ -10,17 +10,63 @@ export function NewPasswordScreen() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const canSubmit = password.length >= 6 && password === confirmPassword;
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleContinue = () => {
-    if (canSubmit) {
-      // Simulate password reset success
+  const passwordValidation = {
+    length: password.length >= 8,
+    uppercase: /[A-Z]/.test(password),
+    lowercase: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    special: /[!@#$%^&*]/.test(password),
+    match: password === confirmPassword && password !== ''
+  };
+
+  const canSubmit = Object.values(passwordValidation).every(v => v);
+
+  const handleContinue = async () => {
+    if (!canSubmit) return;
+
+    const email = localStorage.getItem('forgot_password_email');
+    if (!email) {
+      setError('Session expired. Please start over.');
+      return;
+    }
+
+    setIsLoading(true);
+    setError('');
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/reset-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email,
+          new_password: password,
+          confirm_password: confirmPassword
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Failed to reset password');
+      }
+
+      // Success
       addNotification({
         type: 'encryption',
         title: 'Password Reset Successful',
         description: 'Your password has been reset successfully. You can now log in with your new password.'
       });
+      localStorage.removeItem('forgot_password_email');
       navigate('/login');
+    } catch (err: any) {
+      setError(err.message || 'An error occurred');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -48,7 +94,7 @@ export function NewPasswordScreen() {
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Enter New Password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e: any) => setPassword(e.target.value)}
                 className="bg-transparent text-white placeholder-white/50 outline-none flex-1"
               />
               <button
@@ -67,7 +113,7 @@ export function NewPasswordScreen() {
                 type={showConfirm ? 'text' : 'password'}
                 placeholder="Re-enter Password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e: any) => setConfirmPassword(e.target.value)}
                 className="bg-transparent text-white placeholder-white/50 outline-none flex-1"
               />
               <button
@@ -111,16 +157,26 @@ export function NewPasswordScreen() {
           </ul>
         </div>
         
+        {error && (
+          <div className="mb-4 p-3 bg-red-500/20 border border-red-500/50 rounded-lg text-red-200 text-sm text-center">
+            {error}
+          </div>
+        )}
+        
         <button
           onClick={handleContinue}
-          disabled={!canSubmit}
-          className={`w-full py-4 rounded-full font-semibold shadow-lg transition-all duration-300 ${
-            canSubmit
+          disabled={!canSubmit || isLoading}
+          className={`w-full py-4 rounded-full font-semibold shadow-lg transition-all duration-300 flex justify-center items-center ${
+            canSubmit && !isLoading
               ? 'bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white transform hover:scale-105'
               : 'bg-gray-500/30 text-gray-400 cursor-not-allowed'
           }`}
         >
-          Continue
+          {isLoading ? (
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+          ) : (
+            'Continue'
+          )}
         </button>
       </div>
     </div>

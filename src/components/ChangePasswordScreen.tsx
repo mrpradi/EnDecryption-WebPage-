@@ -6,7 +6,7 @@ import { useNotifications } from '../contexts/NotificationsContext';
 
 export function ChangePasswordScreen() {
   const navigate = useNavigate();
-  const { verifyPassword } = useUser();
+  const { profile, updatePassword } = useUser();
   const { addNotification } = useNotifications();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -14,8 +14,9 @@ export function ChangePasswordScreen() {
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleChangePassword = () => {
+  const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
       addNotification({
         type: 'password',
@@ -25,20 +26,11 @@ export function ChangePasswordScreen() {
       return;
     }
 
-    if (!verifyPassword(currentPassword)) {
-      addNotification({
-        type: 'password',
-        title: 'Incorrect Password',
-        description: 'Your current password is incorrect. Please try again.'
-      });
-      return;
-    }
-
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       addNotification({
         type: 'password',
         title: 'Password Too Short',
-        description: 'Your new password must be at least 6 characters long.'
+        description: 'Your new password must be at least 8 characters long.'
       });
       return;
     }
@@ -52,13 +44,47 @@ export function ChangePasswordScreen() {
       return;
     }
 
-    // In a real app, this would update the password
-    addNotification({
-      type: 'encryption',
-      title: 'Password Changed Successfully',
-      description: 'Your account password has been updated successfully.'
-    });
-    navigate('/profile');
+    setIsLoading(true);
+
+    try {
+      const response = await fetch('http://127.0.0.1:8000/change-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: profile.email,
+          current_password: currentPassword,
+          new_password: newPassword,
+          confirm_password: confirmPassword,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Failed to change password');
+      }
+
+      // Update local context password if needed (though next login will fetch fresh data)
+      updatePassword(newPassword);
+
+      addNotification({
+        type: 'encryption',
+        title: 'Password Changed Successfully',
+        description: 'Your account password has been updated successfully.'
+      });
+      
+      navigate('/profile');
+    } catch (err: any) {
+      addNotification({
+        type: 'password',
+        title: 'Error',
+        description: err.message || 'An error occurred while changing password.'
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -94,7 +120,7 @@ export function ChangePasswordScreen() {
               <input
                 type={showCurrent ? 'text' : 'password'}
                 value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
+                onChange={(e: any) => setCurrentPassword(e.target.value)}
                 className="w-full bg-white/10 text-white rounded-2xl px-4 py-3 pr-12 border border-white/20 focus:border-teal-400 focus:outline-none"
                 placeholder="Enter current password"
               />
@@ -117,7 +143,7 @@ export function ChangePasswordScreen() {
               <input
                 type={showNew ? 'text' : 'password'}
                 value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
+                onChange={(e: any) => setNewPassword(e.target.value)}
                 className="w-full bg-white/10 text-white rounded-2xl px-4 py-3 pr-12 border border-white/20 focus:border-teal-400 focus:outline-none"
                 placeholder="Enter new password"
               />
@@ -140,7 +166,7 @@ export function ChangePasswordScreen() {
               <input
                 type={showConfirm ? 'text' : 'password'}
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e: any) => setConfirmPassword(e.target.value)}
                 className="w-full bg-white/10 text-white rounded-2xl px-4 py-3 pr-12 border border-white/20 focus:border-teal-400 focus:outline-none"
                 placeholder="Re-enter new password"
               />
@@ -156,9 +182,18 @@ export function ChangePasswordScreen() {
           {/* Change Password Button */}
           <button
             onClick={handleChangePassword}
-            className="w-full bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white py-4 rounded-full font-semibold transition-all duration-300"
+            disabled={isLoading}
+            className={`w-full py-4 rounded-full font-semibold transition-all duration-300 flex justify-center items-center ${
+              isLoading 
+                ? 'bg-gray-500 cursor-not-allowed' 
+                : 'bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 text-white shadow-lg'
+            }`}
           >
-            Change Password
+            {isLoading ? (
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+            ) : (
+              'Change Password'
+            )}
           </button>
 
           {/* Security Tips */}

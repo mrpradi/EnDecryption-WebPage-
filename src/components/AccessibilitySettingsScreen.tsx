@@ -4,7 +4,7 @@ import { useUser } from '../contexts/UserContext';
 
 export function AccessibilitySettingsScreen() {
   const navigate = useNavigate();
-  const { accessibilitySettings } = useUser();
+  const { accessibilitySettings, updateAccessibilitySettings } = useUser();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#0A1F44] to-[#1A3A5C] pb-8">
@@ -45,41 +45,57 @@ export function AccessibilitySettingsScreen() {
               <ChevronRight className="w-5 h-5 text-white/50" />
             </button>
 
-            <button
-              onClick={() => navigate('/high-contrast-setting')}
-              className="w-full p-4 flex items-center justify-between border-b border-white/10 hover:bg-white/5 transition-all"
-            >
+            {/* High Contrast Mode */}
+            <div className="w-full p-4 flex items-center justify-between border-b border-white/10 hover:bg-white/5 transition-all">
               <div className="flex items-center flex-1">
                 <div className="bg-yellow-500/30 p-2 rounded-lg mr-3">
                   <Contrast className="w-5 h-5 text-yellow-300" />
                 </div>
                 <div className="flex-1 text-left">
                   <p className="text-white font-medium">High Contrast Mode</p>
-                  <p className="text-white/60 text-xs">
-                    {accessibilitySettings.highContrast ? 'Enabled' : 'Disabled'}
-                  </p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-white/50" />
-            </button>
+              <div className="flex items-center gap-3">
+                <span className={`text-xs font-medium ${accessibilitySettings.highContrast ? 'text-teal-400' : 'text-gray-400'}`}>
+                  {accessibilitySettings.highContrast ? 'Enabled' : 'Disabled'}
+                </span>
+                <label className="relative inline-flex items-center cursor-pointer" onClick={(e: any) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={accessibilitySettings.highContrast}
+                    onChange={() => updateAccessibilitySettings({ highContrast: !accessibilitySettings.highContrast })}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
+              </div>
+            </div>
 
-            <button
-              onClick={() => navigate('/reduce-motion-setting')}
-              className="w-full p-4 flex items-center justify-between hover:bg-white/5 transition-all"
-            >
+            {/* Reduce Motion */}
+            <div className="w-full p-4 flex items-center justify-between hover:bg-white/5 transition-all">
               <div className="flex items-center flex-1">
                 <div className="bg-orange-500/30 p-2 rounded-lg mr-3">
                   <Zap className="w-5 h-5 text-orange-300" />
                 </div>
                 <div className="flex-1 text-left">
                   <p className="text-white font-medium">Reduce Motion</p>
-                  <p className="text-white/60 text-xs">
-                    {accessibilitySettings.reduceMotion ? 'Enabled' : 'Disabled'}
-                  </p>
                 </div>
               </div>
-              <ChevronRight className="w-5 h-5 text-white/50" />
-            </button>
+              <div className="flex items-center gap-3">
+                <span className={`text-xs font-medium ${accessibilitySettings.reduceMotion ? 'text-teal-400' : 'text-gray-400'}`}>
+                  {accessibilitySettings.reduceMotion ? 'Enabled' : 'Disabled'}
+                </span>
+                <label className="relative inline-flex items-center cursor-pointer" onClick={(e: any) => e.stopPropagation()}>
+                  <input
+                    type="checkbox"
+                    checked={accessibilitySettings.reduceMotion}
+                    onChange={() => updateAccessibilitySettings({ reduceMotion: !accessibilitySettings.reduceMotion })}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                </label>
+              </div>
+            </div>
           </div>
 
           {/* Information Notice */}

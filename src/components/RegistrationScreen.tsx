@@ -1,68 +1,119 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, User, Mail, Calendar, Phone } from 'lucide-react';
+import { ArrowLeft, User, Mail, Calendar, Lock } from 'lucide-react';
+import { useNotifications } from '../contexts/NotificationsContext';
 
 export function RegistrationScreen() {
   const navigate = useNavigate();
+  const { showConfirm } = useNotifications();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    age: '',
+    dob: '', // Changed from age to dob
     mobile: '',
-    password: ''
+    password: '',
+    confirmPassword: ''
   });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  const calculateAge = (birthDateString: string) => {
+    if (!birthDateString) return 0;
+    const today = new Date();
+    const birthDate = new Date(birthDateString);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age;
+  };
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const handleContinue = async () => {
-    const { name, email, age, password } = formData;
-    if (name && email && age && password) {
-      setError('');
-      setIsLoading(true);
+    const { name, email, dob, password, confirmPassword } = formData;
+    
+    if (!name || !email || !dob || !password || !confirmPassword) {
+      setError('Please fill in all fields');
+      return;
+    }
 
-      try {
-        const payload = {
-          name,
-          email,
-          age: parseInt(age, 10),
-          password
-        };
+    const ageNum = calculateAge(dob);
+    if (ageNum < 0) {
+      setError('Please enter a valid date of birth');
+      return;
+    }
 
-        const response = await fetch('http://127.0.0.1:8000/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+    if (ageNum < 13) {
+      showConfirm(
+        'Age Requirement',
+        'Users under 13 years are not permitted to use our app. You must be 13 or above to have access.',
+        () => navigate('/login'),
+        'warning'
+      );
+      return;
+    }
 
-        const data = await response.json();
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
 
-        if (!response.ok) {
-          throw new Error(data.detail || 'Registration failed');
-        }
+    // Password validation: Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/;
+    if (!passwordRegex.test(password)) {
+      setError('Password must be at least 8 characters long, contain at least one uppercase letter, one lowercase letter, one number, and one special character.');
+      return;
+    }
 
-        // Store registration data temporarily for OTP screen
-        localStorage.setItem('registration_data', JSON.stringify({
-          name,
-          email,
-          age,
-          mobile: formData.mobile, // Keep mobile in local storage if needed later, backend doesn't take it currently
-          registrationDate: new Date().toISOString()
-        }));
-        
-        navigate('/otp-verification-registration');
-      } catch (err: any) {
-        setError(err.message || 'An error occurred during registration');
-      } finally {
-        setIsLoading(false);
+    setError('');
+    setIsLoading(true);
+
+    try {
+      const payload = {
+        name,
+        email,
+        age: ageNum, // Backend still expects age
+        password
+      };
+
+      const response = await fetch('http://127.0.0.1:8000/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.detail || 'Registration failed');
       }
+
+      // Store registration data temporarily for OTP screen
+      localStorage.setItem('registration_data', JSON.stringify({
+        name,
+        email,
+        dob,
+        age: ageNum,
+        mobile: formData.mobile,
+        registrationDate: new Date().toISOString()
+      }));
+      
+      navigate('/VerifyOtpScreen');
+    } catch (err: any) {
+      setError(err.message || 'An error occurred during registration');
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const isFormValid = formData.name && formData.email && formData.age && formData.password;
+  const isFormValid = formData.name && formData.email && formData.dob && formData.password && formData.confirmPassword;
+
+  // Get today's date in YYYY-MM-DD format for the max attribute
+  const todayStr = new Date().toISOString().split('T')[0];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#0A1F44] to-[#1A3A5C] px-6 py-8">
@@ -124,25 +175,40 @@ export function RegistrationScreen() {
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 shadow-lg">
             <div className="flex items-center">
               <Calendar className="w-5 h-5 text-teal-400 mr-3" />
-              <input
-                type="number"
-                placeholder="Age"
-                value={formData.age}
-                onChange={(e: any) => handleChange('age', e.target.value)}
-                min="0"
-                className="bg-transparent text-white placeholder-white/50 outline-none flex-1"
-              />
+              <div className="flex-1 flex flex-col">
+                <span className="text-white/40 text-[10px] uppercase tracking-wider mb-1 px-1">Date of Birth</span>
+                <input
+                  type="date"
+                  max={todayStr}
+                  value={formData.dob}
+                  onChange={(e: any) => handleChange('dob', e.target.value)}
+                  className="bg-transparent text-white outline-none flex-1 [color-scheme:dark] cursor-pointer"
+                />
+              </div>
             </div>
           </div>
           
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 shadow-lg">
             <div className="flex items-center">
-              <Phone className="w-5 h-5 text-teal-400 mr-3" />
+              <Lock className="w-5 h-5 text-teal-400 mr-3" />
               <input
                 type="password"
-                placeholder="Password (Min 8 chars, 1 uppercase, 1 special)"
+                placeholder="Password (Min 8 chars, 1 upper, 1 special)"
                 value={formData.password}
                 onChange={(e: any) => handleChange('password', e.target.value)}
+                className="bg-transparent text-white placeholder-white/50 outline-none flex-1"
+              />
+            </div>
+          </div>
+
+          <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 shadow-lg">
+            <div className="flex items-center">
+              <Lock className="w-5 h-5 text-teal-400 mr-3" />
+              <input
+                type="password"
+                placeholder="Confirm Password"
+                value={formData.confirmPassword}
+                onChange={(e: any) => handleChange('confirmPassword', e.target.value)}
                 className="bg-transparent text-white placeholder-white/50 outline-none flex-1"
               />
             </div>
