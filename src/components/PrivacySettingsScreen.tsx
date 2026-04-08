@@ -5,6 +5,7 @@ import { useUser } from '../contexts/UserContext';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { useFiles } from '../context/FilesContext';
 import { useHistory } from '../contexts/HistoryContext';
+import { api } from '../api';
 
 export function PrivacySettingsScreen() {
   const navigate = useNavigate();
@@ -28,9 +29,7 @@ export function PrivacySettingsScreen() {
     if (!profile.email) return;
 
     try {
-      const response = await fetch(`http://127.0.0.1:8000/wipe-data/${profile.email}`, {
-        method: 'DELETE',
-      });
+      const response = await api.wipeData(profile.email);
 
       if (!response.ok) {
         throw new Error('Failed to wipe data on server');

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, User, Mail, Calendar, Lock } from 'lucide-react';
 import { useNotifications } from '../contexts/NotificationsContext';
+import { api } from '../api';
 
 export function RegistrationScreen() {
   const navigate = useNavigate();
@@ -80,11 +81,7 @@ export function RegistrationScreen() {
         password
       };
 
-      const response = await fetch('http://127.0.0.1:8000/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+      const response = await api.register(payload);
 
       const data = await response.json();
 

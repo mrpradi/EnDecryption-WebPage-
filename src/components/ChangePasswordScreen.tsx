@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { ArrowLeft, Lock, Eye, EyeOff } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import { useNotifications } from '../contexts/NotificationsContext';
+import { api } from '../api';
 
 export function ChangePasswordScreen() {
   const navigate = useNavigate();
@@ -47,17 +48,11 @@ export function ChangePasswordScreen() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/change-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: profile.email,
-          current_password: currentPassword,
-          new_password: newPassword,
-          confirm_password: confirmPassword,
-        }),
+      const response = await api.changePassword({
+        email: profile.email,
+        current_password: currentPassword,
+        new_password: newPassword,
+        confirm_password: confirmPassword,
       });
 
       const data = await response.json();

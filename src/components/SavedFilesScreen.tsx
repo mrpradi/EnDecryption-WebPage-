@@ -4,6 +4,7 @@ import { ArrowLeft, FileText, Lock, Unlock, Trash2, Download, MoreVertical, Info
 import { useFiles, SavedFile } from '../context/FilesContext';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { useUser } from '../contexts/UserContext';
+import { api } from '../api';
 
 export function SavedFilesScreen() {
   const navigate = useNavigate();
@@ -19,7 +20,7 @@ export function SavedFilesScreen() {
       if (!profile?.email) return;
       try {
         setIsLoading(true);
-        const res = await fetch(`http://127.0.0.1:8000/encrypted-files/${profile.email}`);
+        const res = await api.getEncryptedFiles(profile.email);
         if (!res.ok) throw new Error('Failed to fetch files');
         const data = await res.json();
         
@@ -51,7 +52,7 @@ export function SavedFilesScreen() {
 
   const handleDownload = async (file: SavedFile) => {
     try {
-      const response = await fetch(`http://127.0.0.1:8000/download-encrypted/${file.id}`);
+      const response = await api.downloadEncrypted(file.id);
       if (!response.ok) throw new Error('Download failed');
       
       const blob = await response.blob();

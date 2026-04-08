@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, Mail, HelpCircle } from 'lucide-react';
+import { api } from '../api';
 
 export function ForgotPasswordScreen() {
   const navigate = useNavigate();
@@ -19,13 +20,7 @@ export function ForgotPasswordScreen() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/forgot-password', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-      });
+      const response = await api.forgotPassword({ email });
 
       const data = await response.json();
 

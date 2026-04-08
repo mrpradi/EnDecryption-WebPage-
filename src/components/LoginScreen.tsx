@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Lock, Mail, Eye, EyeOff } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
+import { api } from '../api';
 
 export function LoginScreen() {
   const navigate = useNavigate();
@@ -17,14 +18,7 @@ export function LoginScreen() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email: username, password }),
-      });
-
+      const response = await api.login({ email: username, password });
       const data = await response.json();
 
       if (!response.ok) {
@@ -33,7 +27,7 @@ export function LoginScreen() {
 
       // Fetch user profile
       try {
-        const profileRes = await fetch(`http://127.0.0.1:8000/profile/${username}`);
+        const profileRes = await api.getProfile(username);
         if (profileRes.ok) {
           const profileData = await profileRes.json();
           updateProfile({

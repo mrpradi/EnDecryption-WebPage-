@@ -1,17 +1,18 @@
-import * as React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, Shield } from 'lucide-react';
 import { useNotifications } from '../contexts/NotificationsContext';
+import { api } from '../api';
 
 export function VerifyOtpScreen() {
   const navigate = useNavigate();
   const { addNotification } = useNotifications();
-  const [otp, setOtp] = React.useState(['', '', '', '', '', '']);
-  const [error, setError] = React.useState('');
-  const [isLoading, setIsLoading] = React.useState(false);
-  const inputRefs = React.useRef<(HTMLInputElement | null)[]>([]);
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     inputRefs.current[0]?.focus();
   }, []);
 
@@ -60,13 +61,7 @@ export function VerifyOtpScreen() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/verify-otp', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, otp: fullOtp }),
-      });
+      const response = await api.verifyOtp({ email, otp: fullOtp });
 
       const data = await response.json();
 

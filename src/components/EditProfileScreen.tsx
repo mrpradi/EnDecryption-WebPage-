@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router';
 import { ArrowLeft, User, Calendar, Save } from 'lucide-react';
 import { useUser } from '../contexts/UserContext';
 import { useNotifications } from '../contexts/NotificationsContext';
+import { api } from '../api';
 
 export function EditProfileScreen() {
   const navigate = useNavigate();
@@ -28,16 +29,10 @@ export function EditProfileScreen() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://127.0.0.1:8000/update-profile', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: fullName,
-          email: profile.email,
-          age: parseInt(age.toString(), 10),
-        }),
+      const response = await api.updateProfile({
+        name: fullName,
+        email: profile.email,
+        age: parseInt(age.toString(), 10),
       });
 
       const data = await response.json();

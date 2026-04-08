@@ -1,3 +1,4 @@
+import * as React from 'react';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, Upload, Lock, Key, Shield, CheckCircle, FileText, Download } from 'lucide-react';
@@ -7,6 +8,7 @@ import { useHistory } from '../contexts/HistoryContext';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { useEncryptionSettings } from '../contexts/EncryptionSettingsContext';
 import { DataConsentBlockedDialog } from './DataConsentBlockedDialog';
+import { api } from '../api';
 
 type EncryptionStep = 'idle' | 'step1' | 'step2' | 'step3' | 'complete';
 
@@ -15,7 +17,7 @@ export function EncryptFileScreen() {
   const { addFile } = useFiles();
   const { privacySettings, profile } = useUser();
   const { addHistoryEntry } = useHistory();
-  const { addNotification, unreadCount } = useNotifications();
+  const { addNotification } = useNotifications();
   const { settings, notificationSettings } = useEncryptionSettings();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -25,7 +27,6 @@ export function EncryptFileScreen() {
   const [encryptError, setEncryptError] = useState('');
   const [encryptedFileId, setEncryptedFileId] = useState<string | null>(null);
   const [showConsentDialog, setShowConsentDialog] = useState(false);
-  const [activeTab, setActiveTab] = useState('home');
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!privacySettings.dataUsageConsent) {
@@ -65,10 +66,7 @@ export function EncryptFileScreen() {
       formData.append('email', profile.email || 'guest@example.com');
       formData.append('file', selectedFile);
 
-      const response = await fetch('http://127.0.0.1:8000/encrypt-file', {
-        method: 'POST',
-        body: formData
-      });
+      const response = await api.encryptFile(formData);
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -151,7 +149,7 @@ export function EncryptFileScreen() {
       
       // If we have a file_id, download from backend
       if (encryptedFileId) {
-        const response = await fetch(`http://127.0.0.1:8000/download-encrypted/${encryptedFileId}`);
+        const response = await api.downloadEncrypted(encryptedFileId);
         if (!response.ok) {
           const errorMsg = await response.text();
           throw new Error(`Server returned ${response.status}: ${errorMsg}`);

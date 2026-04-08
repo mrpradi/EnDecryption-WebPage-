@@ -25,6 +25,7 @@ interface HistoryContextType {
 const HistoryContext = createContext<HistoryContextType | undefined>(undefined);
 
 import { useUser } from './UserContext';
+import { api } from '../api';
 
 export function HistoryProvider({ children }: { children: ReactNode }) {
   const { profile } = useUser();
@@ -35,7 +36,7 @@ export function HistoryProvider({ children }: { children: ReactNode }) {
     if (!profile.email) return;
     setIsLoading(true);
     try {
-      const response = await fetch(`http://127.0.0.1:8000/history/${profile.email}`);
+      const response = await api.getHistory(profile.email);
       if (!response.ok) throw new Error('Failed to fetch history');
       const data = await response.json();
       

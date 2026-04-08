@@ -35,6 +35,7 @@ interface NotificationsContextType {
 const NotificationsContext = createContext<NotificationsContextType | undefined>(undefined);
 
 import { useUser } from './UserContext';
+import { api } from '../api';
 
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { profile } = useUser();
@@ -58,7 +59,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     if (!profile.email) return;
     setIsLoading(true);
     try {
-      const response = await fetch(`http://127.0.0.1:8000/notifications/${profile.email}`);
+      const response = await api.getNotifications(profile.email);
       if (!response.ok) throw new Error('Failed to fetch notifications');
       const data = await response.json();
 

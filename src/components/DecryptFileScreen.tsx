@@ -7,6 +7,7 @@ import { useFiles } from '../context/FilesContext';
 import { useNotifications } from '../contexts/NotificationsContext';
 import { useEncryptionSettings } from '../contexts/EncryptionSettingsContext';
 import { DataConsentBlockedDialog } from './DataConsentBlockedDialog';
+import { api } from '../api';
 
 type DecryptionStep = 'idle' | 'verifying' | 'decrypting' | 'complete' | 'failed';
 
@@ -87,7 +88,7 @@ export function DecryptFileScreen() {
     
     try {
       if (preloadedFile && !(fileToDecrypt instanceof File) && !(fileToDecrypt instanceof Blob)) {
-        const downloadRes = await fetch(`http://127.0.0.1:8000/download-encrypted/${preloadedFile.id}`);
+        const downloadRes = await api.downloadEncrypted(preloadedFile.id);
         if (!downloadRes.ok) throw new Error('Failed to fetch the encrypted file from server');
         fileToDecrypt = await downloadRes.blob();
       }
@@ -97,10 +98,7 @@ export function DecryptFileScreen() {
       formData.append('decryption_key', decryptionKey.trim());
       formData.append('email', profile.email || '');
 
-      const response = await fetch('http://127.0.0.1:8000/decrypt-file', {
-        method: 'POST',
-        body: formData,
-      });
+      const response = await api.decryptFile(formData);
 
       if (!response.ok) {
         const errorData = await response.json();
